@@ -1,0 +1,901 @@
+# **Product Requirements Document (PRD)**
+
+## **FlowQueue — Distributed Job Processing Platform**
+
+Product Specification v1.0
+
+Developer Infrastructure SaaS
+
+Portfolio Project
+
+[Durabull - BullMQ Admin Dashboard](https://images.openai.com/static-rsc-4/tSUKnii5cDC7MYygKmYB-kDLIA8m8KxwiNG-j_S7MrzqGJyeBOQTr-uZJFSoexprvkSEpDGxV7cu-j_k4CP0hxpYzGUBt-i3D85Hq6FUHXo1DMHrofbwEqJ67spT5bd-CorWcE8pyXG8-lFt3b_CUhZcWlK2jW4oV5rWZ5uyZk8?purpose=inline)
+
+[durabull.io](https://durabull.io/?utm_source=chatgpt.com)
+
+| Document detail | Value                                            |
+| --------------- | ------------------------------------------------ |
+| Product name    | FlowQueue                                        |
+| Product type    | Distributed job processing platform              |
+| Version         | 1.0                                              |
+| Target users    | Developers, backend engineers, engineering teams |
+| Frontend        | Next.js + JavaScript                             |
+| Backend         | Node.js + Express                                |
+| Queue engine    | BullMQ + Redis                                   |
+| Database        | PostgreSQL                                       |
+| ORM             | Prisma                                           |
+| Real-time       | Socket.IO                                        |
+| Deployment      | Docker                                           |
+
+## **1. Product overview**
+
+### **1.1 Product vision**
+
+FlowQueue is a developer-focused distributed job processing platform that enables developers to submit, manage, monitor, and execute background jobs through a centralized dashboard.
+
+The platform uses Redis-backed queues and horizontally scalable Node.js workers to process tasks asynchronously, reliably, and efficiently.
+
+### **1.2 Problem statement**
+
+Modern applications perform background operations such as:
+
+- Sending bulk emails.
+- Processing uploaded files.
+- Generating PDF reports.
+- Sending notifications.
+- Processing payments.
+- Running scheduled tasks.
+- Performing AI-related operations.
+
+Executing these operations directly inside API requests can cause:
+
+- Slow API responses.
+- Request timeouts.
+- Server overload.
+- Failed operations.
+- Difficulty scaling background workloads.
+- Lack of execution visibility.
+
+FlowQueue solves these problems by separating job submission from job execution.
+
+### **1.3 Proposed solution**
+
+Provide a centralized platform where users can:
+
+1. Submit background jobs through REST APIs.
+2. Manage multiple queues.
+3. Execute jobs using multiple independent workers.
+4. Monitor real-time execution.
+5. Automatically retry failed jobs.
+6. Manage permanently failed jobs.
+7. Schedule future executions.
+8. Analyze system performance.
+
+## **2. Product goals and objectives**
+
+| Goal                    | Expected outcome                     |
+| ----------------------- | ------------------------------------ |
+| Asynchronous processing | API does not wait for job completion |
+| Horizontal scalability  | Add workers independently            |
+| Reliability             | Recover from temporary failures      |
+| Observability           | Monitor job and worker activity      |
+| Performance             | Measure throughput and latency       |
+| Fault tolerance         | Handle worker crashes                |
+| Developer experience    | Simple APIs and clear dashboard      |
+
+**Primary objective:** Demonstrate practical distributed systems engineering through a functional, measurable product.
+
+## **3. Target users and personas**
+
+[Junior Data Engineer Job Description - Responsibilities & Skills](https://images.openai.com/static-rsc-4/OjcHeiKzw47Ir0kQcHfVMy1ixWCZZH9Nh5Jd9eQbKj_KIZdT-nPM90ZbTTtOYNSX8BQpjOFigdRqLk1jjUjEOQ7AbGDS5NHMoYpj-2iRJbu31lP6RKR6BriHHK9QgpXqt0daWdoVCl_ZzvwTg3vlHEgT4LHoHyja2r5MknqiWBY?purpose=inline)
+
+**Persona 1 — Backend Developer**
+
+Needs reliable background processing without implementing an entire queue management system from scratch.
+
+*Primary use:* Submit jobs, configure retries, inspect execution logs.
+
+[Qventra | SAP Consulting, Software Engineering & Process Consulting](https://images.openai.com/static-rsc-4/CSEm7I2WHE9DEy6U9Y8CsiX-ReygQfc-nQN0j7ZQer3sVRwe-0xYFHZ2_V36UJFc1pFDQY7nbAEL_xolYUbSuUafSSuftDvL9eH9F64RG7656Sffr3rVHg6zRZu0Y34pc1C_ltaVGOp7l9Xo1XjjDAARxBWAsR32Z0eGfZOBvdo?purpose=inline)
+
+**Persona 2 — Engineering Lead**
+
+Needs visibility into workload, worker health, processing performance and failures.
+
+*Primary use:* Monitor workers, throughput, latency and queue health.
+
+[L’histoire inspirante d’une startup : comment une petite idée est devenue une entreprise à plusieurs millions | eGoZola Blog](https://images.openai.com/static-rsc-4/9NlZNfYR5Eufptv2liQU_6TcIE_X9RYDYuR6giV28JeObkfJl0GEj5o58XZJBgskPX-I6A_vZy-VsBRvfBKUgXAoBHpsLW0lrzbsjtF9N5_g1zdqOAuQ8lfQOCck6le2NiHsiMIsBslngWm9Tx1oc_i6bKYBH35BcF71fpycCHI?purpose=inline)
+
+**Persona 3 — Startup Founder**
+
+Needs to process emails, reports, notifications and other background tasks without blocking the main application.
+
+*Primary use:* Manage job workloads and review processing outcomes.
+
+## **4. Product scope**
+
+### **4.1 MVP features**
+
+The first release will focus on essential distributed job processing functionality.
+
+| Module            | MVP functionality                  | Priority |
+| ----------------- | ---------------------------------- | -------- |
+| Authentication    | Register, login, logout            | P0       |
+| Dashboard         | Job metrics and system health      | P0       |
+| Job management    | Submit, list, view and cancel jobs | P0       |
+| Queue management  | Create and monitor queues          | P0       |
+| Worker management | Worker registration and health     | P0       |
+| Retry engine      | Automatic retries and backoff      | P0       |
+| Execution logs    | Job-level logs and error details   | P0       |
+| Failed jobs       | Inspect and retry failed jobs      | P0       |
+| Real-time updates | Live job status                    | P1       |
+| Scheduling        | Delayed and recurring jobs         | P1       |
+| Analytics         | Throughput and latency charts      | P1       |
+
+P0 means essential for MVP; P1 means the next development priority.
+
+### **4.2 Advanced features (post-MVP)**
+
+- Multi-tenant organization support.
+- API key management.
+- Job priority levels.
+- Rate limiting and quotas.
+- Idempotency protection.
+- Dead Letter Queue (DLQ).
+- Worker autoscaling.
+- Distributed locking.
+- Job dependency chains.
+- Prometheus metrics and Grafana dashboards.
+- Webhook notifications.
+- Role-based access control.
+
+### **4.3 Out of scope for v1**
+
+- Fully managed cloud infrastructure.
+- Kubernetes-based autoscaling.
+- Multi-region distributed queues.
+- Enterprise billing and subscription management.
+- Arbitrary user-submitted executable code.
+
+## **5. Functional requirements**
+
+### **FR-01: Authentication and user management**
+
+Users must be able to create accounts and securely access their workspace.
+
+Requirements:
+
+- Email and password registration.
+- Login and logout.
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Protected API routes.
+- User-specific job access.
+
+### **FR-02: Dashboard**
+
+The dashboard must provide a centralized overview of system activity.
+
+[Taskforce.sh — Professional Dashboard for BullMQ & Bull Queues](https://images.openai.com/static-rsc-4/bKlcFFc7nWEH09NQXvvo7HiQNcEE7pYY5EQK3zGn8VH5wzr9bcG5Rln3yyvtMHygvZ63p5cJg8oBXVXWVTX4NpqXj_aMKd5i9koUFR6jPPoougjKbmsMUUqr4ogY63SeYzCzt25yCz_cVtvdE7SDrxjtkZdZDUAlqlS-N3UsxgE?purpose=inline)
+
+[taskforce.sh](https://taskforce.sh/?utm_source=chatgpt.com)
+
+Dashboard metrics:
+
+| Metric          | Description                        |
+| --------------- | ---------------------------------- |
+| Total jobs      | All submitted jobs                 |
+| Completed jobs  | Successfully executed jobs         |
+| Pending jobs    | Jobs waiting for processing        |
+| Active jobs     | Jobs currently executing           |
+| Failed jobs     | Jobs that exhausted retries        |
+| Active workers  | Workers currently reporting health |
+| Success rate    | Percentage of successful jobs      |
+| Average latency | Average processing duration        |
+
+Requirements:
+
+- Live metric updates.
+- Date range filters.
+- Job status breakdown.
+- Queue activity visualization.
+- Worker health overview.
+
+### **FR-03: Job management**
+
+Users must be able to submit and manage background jobs.
+
+[AI Compute & GPU Dashboard by Paras Sunduriya on Dribbble](https://images.openai.com/static-rsc-4/zQvnz_lh5yFgLV1SQtnnkAWKSXzp3kiOCKnNASxeEXSfEyOjjKJ-mAPOBUyIW0ncgP5AcQyYE8uwiumWjT3GCPSWI8U-BQ3NvhbK0i34LfsClprtvA90F1CMiogwN24CNzbf2yFaI3cN3-4IjJNSlwLTEDMQaV9JtM9SnTIuu4U?purpose=inline)
+
+[dribbble.com](https://dribbble.com/shots/26942415-AI-Compute-GPU-Dashboard?utm_source=chatgpt.com)
+
+Supported job types:
+
+- Email processing.
+- PDF report generation.
+- File processing.
+- Notifications.
+- Image processing.
+- Custom JSON-based tasks.
+
+Job creation fields:
+
+| Field           | Type     | Required |
+| --------------- | -------- | -------- |
+| Job name        | String   | Yes      |
+| Job type        | String   | Yes      |
+| Payload         | JSON     | Yes      |
+| Queue           | String   | Yes      |
+| Priority        | Integer  | No       |
+| Maximum retries | Integer  | No       |
+| Scheduled time  | DateTime | No       |
+| Idempotency key | String   | No       |
+
+Job lifecycle:
+
+**CREATED**
+
+**QUEUED**
+
+**PROCESSING**
+
+**COMPLETED**
+
+**FAILED**
+
+A failed job can enter retry processing before reaching its terminal failed state.
+
+Additional requirements:
+
+- Job details page.
+- Execution history.
+- Payload inspection.
+- Error messages.
+- Retry job action.
+- Cancel eligible jobs.
+- Pagination and filtering.
+
+### **FR-04: Queue management**
+
+Users must be able to monitor and manage individual queues.
+
+Example queues:
+
+| Queue              | Purpose         |
+| ------------------ | --------------- |
+| email-queue        | Email delivery  |
+| report-queue       | PDF reports     |
+| file-queue         | File processing |
+| notification-queue | Notifications   |
+
+Queue metrics:
+
+- Waiting jobs.
+- Active jobs.
+- Completed jobs.
+- Failed jobs.
+- Queue throughput.
+- Average waiting time.
+
+### **FR-05: Worker management**
+
+The system must support multiple independent worker processes.
+
+[docs.checkcle.io](https://docs.checkcle.io/?utm_source=chatgpt.com)
+
+Worker information:
+
+- Worker ID.
+- Worker name.
+- Status.
+- Current workload.
+- Concurrency limit.
+- CPU utilization.
+- Memory utilization.
+- Last heartbeat.
+- Completed job count.
+- Failed job count.
+
+Worker statuses:
+
+- Online.
+- Busy.
+- Idle.
+- Offline.
+- Unhealthy.
+
+Workers must send periodic heartbeats. The monitoring service marks workers unhealthy when their heartbeat becomes stale.
+
+### **FR-06: Retry mechanism**
+
+When a job fails, the system must support automatic retry attempts.
+
+Example configuration:
+
+```
+{
+  attempts: 4,
+  backoff: {
+    type: "exponential",
+    delay: 5000
+  }
+}
+```
+
+Requirements:
+
+- Configurable maximum attempts.
+- Exponential backoff.
+- Retry history.
+- Error tracking.
+- Permanent failure handling.
+
+### **FR-07: Dead Letter Queue**
+
+Jobs that exhaust their retry attempts must become eligible for failed-job management.
+
+Requirements:
+
+- Display permanently failed jobs.
+- Store failure reason.
+- Preserve execution history.
+- Allow authorized manual retry.
+- Allow deletion according to retention policy.
+
+Implementation note: BullMQ's failed state and a separate application-level DLQ are not automatically the same thing. We will implement an explicit DLQ workflow.
+
+### **FR-08: Real-time updates**
+
+Socket.IO must deliver updates to authorized dashboard clients.
+
+Events:
+
+| Event          | Purpose                  |
+| -------------- | ------------------------ |
+| job:created    | New job submitted        |
+| job:started    | Worker starts processing |
+| job:progress   | Processing progress      |
+| job:completed  | Job completed            |
+| job:failed     | Job failed               |
+| worker:online  | Worker connected         |
+| worker:offline | Worker disconnected      |
+
+The frontend must also support initial data fetching and periodic reconciliation so missed socket events do not leave the UI stale.
+
+### **FR-09: Scheduling**
+
+Users must be able to schedule background jobs for future execution.
+
+Requirements:
+
+- One-time delayed jobs.
+- Recurring jobs.
+- Scheduled execution time.
+- Time zone awareness.
+- Schedule cancellation.
+
+### **FR-10: Analytics and monitoring**
+
+The platform must provide performance metrics.
+
+[Product | Trigger.dev](https://images.openai.com/static-rsc-4/MHzQn2pb2JJzF9gYBUQV3QTJUBd5zyuNNd9uTY5sPOp5ovqqG_I5iOfwVA4QieCFGC1d9BZoHXs2pmBcvP3ObzwGoHVxJdKDNqZ1MTaaUOnBeyAFZxcLhsq-oEBrlUQcnxRKbs3mzlV6QunaW-2K2GWSFEabEmn1Hv00l5r5-TQ?purpose=inline)
+
+[trigger.dev](https://trigger.dev/product?utm_source=chatgpt.com)
+
+Metrics:
+
+- Jobs per second.
+- Jobs processed per minute.
+- Average processing time.
+- P95 processing latency.
+- Failure percentage.
+- Retry frequency.
+- Worker utilization.
+- Queue waiting time.
+
+## **6. Non-functional requirements**
+
+These requirements define how well the platform should work.
+
+| Category        | Requirement                                             |
+| --------------- | ------------------------------------------------------- |
+| Scalability     | Support multiple independently running workers          |
+| Availability    | API and workers should recover from process failures    |
+| Reliability     | Jobs should not silently disappear after API acceptance |
+| Security        | Authenticate and authorize all protected operations     |
+| Performance     | Measure API latency and job execution latency           |
+| Maintainability | Modular backend and worker architecture                 |
+| Observability   | Structured logs and measurable metrics                  |
+| Consistency     | Persistent job state and recoverable queue publishing   |
+| Data integrity  | Prevent duplicate submission through idempotency        |
+
+### **Reliability guarantees**
+
+We will target **at-least-once job execution**, not claim exactly-once execution.
+
+This means:
+
+- A job may execute more than once after failures.
+- Workers should implement idempotent processing.
+- Critical side effects must be protected against duplication.
+- Job records and queue publishing must be recoverable.
+
+For stronger reliability, we will implement a transactional outbox pattern to coordinate PostgreSQL persistence and Redis publishing.
+
+## **7. System architecture**
+
+[Advanced Background Processing in Next.js Part 2 - Pedro Alonso](https://images.openai.com/static-rsc-4/s1eB1AXceCvAFkU1jQml1GIDJ0a2svwqm5Mn7d4Pbq8LeCoPsApbrsvxqpBrdANUNEwtYtqnKdE_MntOKhF4LknYLx9A1W2AS21MR5JxA2ZfVSpfqvmFSiVGC4TS9viIHJUfUgK0gWRPeXo3Ku-Azc3e_aOO5cbbq7GZG3Wgdcw?purpose=inline)
+
+[pedroalonso.net](https://www.pedroalonso.net/blog/background-jobs-nextjs-part-2/?utm_source=chatgpt.com)
+
+### **7.1 Architecture components**
+
+| Component          | Responsibility                      |
+| ------------------ | ----------------------------------- |
+| Next.js            | User interface                      |
+| Express API        | Request handling and business logic |
+| PostgreSQL         | Persistent application data         |
+| Prisma             | Database access                     |
+| Redis              | Queue coordination                  |
+| BullMQ             | Job lifecycle and scheduling        |
+| Worker services    | Execute background tasks            |
+| Socket.IO          | Real-time communication             |
+| Monitoring service | Worker health and metrics           |
+| Docker             | Service isolation and deployment    |
+
+### **7.2 Job processing workflow**
+
+1. User submits a job from the dashboard.
+2. API authenticates and validates the request.
+3. API checks the idempotency key.
+4. Job record and outbox event are persisted in PostgreSQL in one transaction.
+5. Outbox publisher adds the job to BullMQ.
+6. Redis stores and coordinates queue operations.
+7. An available worker claims the job.
+8. Worker executes the task.
+9. Worker updates the job status and execution record.
+10. Backend emits a Socket.IO event.
+11. Dashboard displays the updated state.
+
+### **7.3 Failure handling scenarios**
+
+| Failure scenario      | Expected system behavior                  |
+| --------------------- | ----------------------------------------- |
+| API crashes           | Persisted jobs remain recoverable         |
+| Redis disconnects     | Publishing pauses and retries             |
+| Worker crashes        | Stalled-job recovery and retry            |
+| External API failure  | Exponential backoff                       |
+| Duplicate submission  | Idempotency protection                    |
+| Database unavailable  | Stop unsafe state transitions and recover |
+| Job permanently fails | Move to application DLQ workflow          |
+
+## **8. Database design**
+
+We will use PostgreSQL with Prisma.
+
+### **Core entities**
+
+**Users**
+
+`id`, `name`, `email`, `passwordHash`, `createdAt`
+
+**Queues**
+
+`id`, `name`, `description`, `userId`, `createdAt`
+
+**Jobs**
+
+`id`, `queueId`, `userId`, `jobType`, `payload`, `status`, `priority`, `attempts`, `maxAttempts`, `idempotencyKey`, `createdAt`, `startedAt`, `completedAt`
+
+**Workers**
+
+`id`, `workerName`, `status`, `concurrency`, `lastHeartbeat`, `createdAt`
+
+**JobEvents**
+
+`id`, `jobId`, `eventType`, `message`, `metadata`, `createdAt`
+
+**JobAttempts**
+
+`id`, `jobId`, `attemptNumber`, `status`, `errorMessage`, `startedAt`, `completedAt`
+
+**OutboxEvents**
+
+`id`, `aggregateId`, `eventType`, `payload`, `publishedAt`, `createdAt`
+
+Additional tables can be added for scheduled jobs, API keys, organizations and metrics.
+
+Important database constraints:
+
+- Unique user email.
+- Unique idempotency key within its appropriate user or tenant scope.
+- Foreign keys between users, queues and jobs.
+- Indexes on job status, queue ID, creation time and event lookup fields.
+
+## **9. API specifications**
+
+Base URL: `/api/v1`
+
+### **Authentication APIs**
+
+| Method | Endpoint         | Description       |
+| ------ | ---------------- | ----------------- |
+| POST   | `/auth/register` | Create account    |
+| POST   | `/auth/login`    | Authenticate user |
+| POST   | `/auth/logout`   | Logout            |
+| GET    | `/auth/me`       | Get current user  |
+
+### **Job APIs**
+
+| Method | Endpoint           | Description         |
+| ------ | ------------------ | ------------------- |
+| POST   | `/jobs`            | Submit job          |
+| GET    | `/jobs`            | List jobs           |
+| GET    | `/jobs/:id`        | Job details         |
+| POST   | `/jobs/:id/retry`  | Retry failed job    |
+| POST   | `/jobs/:id/cancel` | Cancel eligible job |
+| GET    | `/jobs/:id/events` | Execution history   |
+
+Example job submission:
+
+```
+POST /api/v1/jobs
+Authorization: Bearer <token>
+Idempotency-Key: report-2026-001
+Content-Type: application/json
+```
+
+Request body:
+
+```
+{
+  "name": "Generate Monthly Report",
+  "type": "report",
+  "queue": "report-queue",
+  "priority": 5,
+  "payload": {
+    "reportType": "monthly",
+    "format": "pdf"
+  },
+  "options": {
+    "attempts": 4,
+    "backoff": {
+      "type": "exponential",
+      "delay": 5000
+    }
+  }
+}
+```
+
+Example response:
+
+```
+{
+  "success": true,
+  "data": {
+    "jobId": "job_12345",
+    "status": "QUEUED",
+    "queue": "report-queue"
+  }
+}
+```
+
+### **Queue APIs**
+
+| Method | Endpoint            | Description      |
+| ------ | ------------------- | ---------------- |
+| POST   | `/queues`           | Create queue     |
+| GET    | `/queues`           | List queues      |
+| GET    | `/queues/:id`       | Queue details    |
+| GET    | `/queues/:id/stats` | Queue statistics |
+
+### **Worker APIs**
+
+| Method | Endpoint              | Description    |
+| ------ | --------------------- | -------------- |
+| GET    | `/workers`            | List workers   |
+| GET    | `/workers/:id`        | Worker details |
+| GET    | `/workers/:id/health` | Worker health  |
+| POST   | `/workers/:id/pause`  | Pause worker   |
+| POST   | `/workers/:id/resume` | Resume worker  |
+
+### **Analytics APIs**
+
+| Method | Endpoint                | Description           |
+| ------ | ----------------------- | --------------------- |
+| GET    | `/analytics/overview`   | Dashboard statistics  |
+| GET    | `/analytics/throughput` | Processing throughput |
+| GET    | `/analytics/latency`    | Processing latency    |
+| GET    | `/analytics/failures`   | Failure statistics    |
+
+## **10. UI/UX requirements**
+
+### **10.1 Application navigation**
+
+[LimeDock - Modern SaaS Admin Dashboard Template | Codester](https://images.openai.com/static-rsc-4/mVx5Y0kLsep_UNvC1fOAHnBisqy6eYUAHVjggJ20bej6mJw3rjGJ8RRreZCZyHVrMtb6VusqvF_xQ24y8k2O2JcEQWrrVVFdoAoLvATTyF1QLJOpppr6zUP6vhWWkp15ii_eeIYwQDnyBlhqyiKFRzRh0qarYKYo_Fw944LCw-k?purpose=inline)
+
+[codester.com](https://www.codester.com/items/63601/limedock-modern-saas-admin-dashboard-template?utm_source=chatgpt.com)
+
+The application should use a persistent sidebar with the following structure:
+
+```
+FLOWQUEUE
+
+WORKSPACE
+  Overview
+  All Jobs
+  Queues
+  Workers
+  Schedules
+  Failed Jobs
+
+OBSERVABILITY
+  Analytics
+  Execution Logs
+  System Health
+
+CONFIGURATION
+  API Keys
+  Settings
+  Documentation
+```
+
+### **10.2 Screen requirements**
+
+| Screen        | Required elements                        |
+| ------------- | ---------------------------------------- |
+| Login         | Email, password, validation              |
+| Overview      | Metrics, charts, activity                |
+| All Jobs      | Search, filters, job table               |
+| Job Details   | Payload, status, logs, retries           |
+| Queues        | Queue list, workload, status             |
+| Workers       | Worker cards, heartbeat, utilization     |
+| Schedules     | Calendar/list and recurring tasks        |
+| Failed Jobs   | Failure reason, retry action             |
+| Analytics     | Throughput, latency, failure charts      |
+| System Health | Redis, PostgreSQL, API and worker status |
+| Settings      | Profile and preferences                  |
+
+### **10.3 Visual design guidelines**
+
+- Theme: Dark-first.
+- Background: Deep navy/black.
+- Accent: Emerald green.
+- Typography: Inter.
+- Icons: Lucide.
+- Components: shadcn/ui.
+- Charts: Recharts.
+- Tables: Responsive with pagination.
+- Feedback: Toast notifications and loading states.
+- Responsiveness: Desktop, tablet and mobile.
+
+### **10.4 UX requirements**
+
+- Every job status must have a consistent visual indicator.
+- Every destructive action must require confirmation.
+- Loading, empty and error states must be designed.
+- Job detail pages must expose meaningful execution history.
+- Dashboard data must be sourced from actual APIs.
+- Live updates must not be the only source of truth.
+
+## **11. Performance and scalability strategy**
+
+This is the most important engineering section of the product.
+
+### **Horizontal scaling**
+
+The system should support independent worker processes.
+
+[Golang 的分布式任务队列：Machinery （v1）分析（一） - 熊喵君的博客 | PANDAYCHEN](https://images.openai.com/static-rsc-4/qk_LRV0o--WjR9DGdAqma8XHf56guRWEJ179QFIwycPtS36Yl_3xjWulZ2fW6Vh9Mxl6W0qQhcsgTfgAwuWPtjApeIf_pQiLRvlRPTTwKIFpkTdCklK1QxqSDT43mjXfU7sIsKs7d_8UbPEp1nSqG1Tm4yBbWb2M1G_CSVg2WEg?purpose=inline)
+
+[pandaychen.github.io](https://pandaychen.github.io/2020/11/03/A-GOLANG-MACHINERY-ANALYSIS/?utm_source=chatgpt.com)
+
+Example deployment:
+
+| Component  | Initial setup |
+| ---------- | ------------- |
+| API server | 1 instance    |
+| Redis      | 1 instance    |
+| PostgreSQL | 1 instance    |
+| Workers    | 3 instances   |
+| Next.js    | 1 instance    |
+
+Later, we can scale workers independently.
+
+### **Performance experiments**
+
+These are testing targets, not guaranteed product specifications.
+
+| Test             | Target experiment             |
+| ---------------- | ----------------------------- |
+| Job submission   | 1,000 jobs                    |
+| Queue processing | 10,000 jobs                   |
+| Worker scaling   | 1 vs 2 vs 4 workers           |
+| Failure recovery | Kill worker during execution  |
+| Retry mechanism  | Simulate repeated failures    |
+| Load testing     | 50–100 concurrent API clients |
+| Latency          | Measure p50, p95 and p99      |
+
+### **Scalability improvements**
+
+1. Redis queue partitioning by workload.
+2. Multiple worker instances.
+3. Database connection pooling.
+4. Pagination and indexed queries.
+5. Rate limiting.
+6. Batch processing.
+7. Queue-level concurrency limits.
+8. Backpressure when incoming work exceeds processing capacity.
+
+## **12. Security requirements**
+
+Security is essential because jobs can contain sensitive payloads.
+
+- Password hashing with bcrypt.
+- JWT authentication.
+- Role-based authorization.
+- API key hashing and rotation.
+- Input validation using Zod.
+- Request rate limiting.
+- CORS configuration.
+- Secure environment variables.
+- Payload size restrictions.
+- Protection against cross-user job access.
+- Audit logging for important operations.
+- Avoid logging passwords, tokens or sensitive payload data.
+
+For the MVP, we will implement user-level isolation. Organization-level multi-tenancy will be a later enhancement.
+
+## **13. Testing strategy**
+
+| Test type           | Tools                     | Purpose                         |
+| ------------------- | ------------------------- | ------------------------------- |
+| Unit testing        | Jest                      | Test services and utilities     |
+| API testing         | Supertest                 | Validate endpoints              |
+| Integration testing | Jest + Redis + PostgreSQL | Test queue/database interaction |
+| Frontend testing    | React Testing Library     | Test UI behavior                |
+| Load testing        | k6                        | Test concurrent traffic         |
+| Failure testing     | Docker                    | Simulate crashes and outages    |
+
+### **Critical test cases**
+
+- Submitting a valid job.
+- Rejecting invalid job payloads.
+- Preventing duplicate job submissions.
+- Processing jobs with multiple workers.
+- Retrying failed jobs.
+- Handling worker crashes.
+- Cancelling pending jobs.
+- Preventing unauthorized job access.
+- Recovering unpublished outbox events.
+- Handling Redis disconnections.
+
+## **14. Success metrics and acceptance criteria**
+
+The MVP is considered complete when:
+
+| ID    | Acceptance criteria                      |
+| ----- | ---------------------------------------- |
+| AC-01 | User can register and log in             |
+| AC-02 | User can submit a background job         |
+| AC-03 | Job is persisted in PostgreSQL           |
+| AC-04 | Job is published to Redis                |
+| AC-05 | Independent workers can process jobs     |
+| AC-06 | Job status updates correctly             |
+| AC-07 | Failed jobs support configured retries   |
+| AC-08 | Exhausted jobs enter DLQ management      |
+| AC-09 | Duplicate requests are handled safely    |
+| AC-10 | Dashboard displays actual system metrics |
+| AC-11 | Worker crash recovery is demonstrated    |
+| AC-12 | Load-test results are documented         |
+
+### **Performance goals to validate**
+
+- API submission latency: target p95 below 300 ms under a defined test environment.
+- Job status visibility: target update within 2 seconds under normal conditions.
+- Successful processing: measure and report actual success rate.
+- Throughput: benchmark increasing worker counts.
+- Recovery: demonstrate recovery from worker termination.
+
+These targets must be validated on documented hardware and workloads before claiming them as achieved.
+
+## **15. Development roadmap**
+
+## **8-week implementation plan**
+
+1. **Week 1 — Foundation**
+
+   Project setup, Docker, PostgreSQL, Prisma, Redis and Express.
+2. **Week 2 — Core job engine**
+
+   Job APIs, BullMQ integration, first worker and status tracking.
+3. **Week 3 — Distributed processing**
+
+   Multiple workers, concurrency, priorities and worker health.
+4. **Week 4 — Reliability**
+
+   Retries, idempotency, DLQ, outbox pattern and crash recovery.
+5. **Week 5 — Frontend dashboard**
+
+   Next.js, sidebar, overview, job tables and job detail pages.
+6. **Week 6 — Real-time and analytics**
+
+   Socket.IO, charts, execution logs and worker monitoring.
+7. **Week 7 — Testing**
+
+   Integration tests, load testing, performance optimization and failure simulation.
+8. **Week 8 — Deployment**
+
+   Production Docker configuration, documentation, demo and architecture diagrams.
+
+## **16. Future enhancements**
+
+After completing v1, possible improvements include:
+
+- Kubernetes worker orchestration.
+- Automatic worker scaling based on queue depth.
+- Multi-tenant workspaces.
+- Webhook-based job notifications.
+- Job dependency graphs.
+- Workflow orchestration.
+- Prometheus and Grafana integration.
+- Public developer API and SDK.
+- Usage-based billing.
+
+## **17. Final deliverables**
+
+At the end of the project, we should have:
+
+1. Fully functional Next.js dashboard.
+2. Node.js REST API.
+3. Redis + BullMQ job engine.
+4. Multiple independent worker services.
+5. PostgreSQL database and Prisma schema.
+6. Real-time job monitoring.
+7. Retry and DLQ implementation.
+8. Docker Compose setup.
+9. Load-testing report.
+10. System architecture documentation.
+11. API documentation.
+12. Public GitHub repository and live demo.
+
+## **18. Recommended GitHub repository structure**
+
+```
+flowqueue/
+├── apps/
+│   ├── frontend/
+│   ├── api/
+│   └── workers/
+├── packages/
+│   ├── database/
+│   ├── shared/
+│   └── config/
+├── infrastructure/
+│   ├── docker/
+│   └── monitoring/
+├── docs/
+│   ├── PRD.md
+│   ├── architecture.md
+│   ├── database-design.md
+│   └── api-documentation.md
+├── tests/
+├── docker-compose.yml
+└── README.md
+```
+
+## **19. Product positioning**
+
+**FlowQueue — Distributed Background Job Processing Platform**
+
+A developer-first platform designed to simplify asynchronous task execution through distributed workers, reliable queue management, automatic retries, and real-time infrastructure monitoring.
+
+The key engineering achievement will be demonstrating:
+
+- Distributed task execution.
+- Horizontal scaling.
+- Fault tolerance.
+- Queue management.
+- Idempotent processing.
+- System observability.
+- Performance benchmarking.
+
+**Recommended next step:** Convert this PRD into an implementation-ready technical design: database ER diagram, API contracts, Redis/BullMQ architecture, service boundaries, and detailed development tasks. That will be our engineering blueprint before coding.

@@ -1,0 +1,6 @@
+{
+  "name": "FlowQueue",
+  "description": "Distributed background job processing platform dashboard for managing queues, workers, schedules, retries, and real-time execution observability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
